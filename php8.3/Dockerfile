@@ -79,7 +79,7 @@ RUN apk update && apk add --no-cache tzdata vim busybox git unzip wget \
     && apk del binutils tidyhtml-dev libxslt-dev libmemcached-dev zlib-dev autoconf gcc make g++ linux-headers cmake openssl-dev curl-dev
 
 #默认关闭cli模式下opcache
-RUN <<'EOF' >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
+RUN cat >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini <<'EOF'
 opcache.enable_cli=0
 opcache.interned_strings_buffer=128
 opcache.memory_consumption=1024
@@ -113,14 +113,13 @@ RUN ln -s /usr/local/bin/php /bin/php \
 COPY --from=commandGuard /bin/commandGuard /bin/commandGuard
 
 #启动cron定时任务和php-fpm
-RUN <<'EOF' > /start.sh
+RUN cat > /start.sh <<'EOF'
 #!/bin/sh
 nohup commandGuard -cmd /command -log /command.log >> /command.log 2>&1 &
 crontab /crontab
 crond
 php-fpm
 EOF
-
 RUN chmod +x /start.sh
 
 CMD ["/start.sh"]
