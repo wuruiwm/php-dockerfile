@@ -120,6 +120,7 @@ crontab /crontab
 crond
 php-fpm
 EOF
+
 RUN chmod +x /start.sh
 
 CMD ["/start.sh"]

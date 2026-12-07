@@ -47,6 +47,19 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-${{ matrix.arch }}
 
+      # 基于刚构建完成的原镜像追加 Xdebug，生成 dev 镜像
+      - name: docker build dev
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: php${{ env.PHP_VERSION }}/Dockerfile.dev
+          platforms: ${{ matrix.platform }}
+          push: true
+          pull: true
+          build-args: |
+            BASE_IMAGE=${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-${{ matrix.arch }}
+          tags: ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev-${{ matrix.arch }}
+
   merge:
     runs-on: ubuntu-latest
     needs: build
@@ -67,6 +80,12 @@ jobs:
             ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-amd64 \
             ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-arm64
 
+      - name: merge dev
+        run: |
+          docker buildx imagetools create -t ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev \
+            ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev-amd64 \
+            ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev-arm64
+
       - name: docker rmi tool
         uses: imjasonh/setup-crane@v0.4
 
@@ -75,3 +94,5 @@ jobs:
           crane auth login docker.io -u ${{ secrets.REGISTRY_USERNAME }} -p ${{ secrets.REGISTRY_PASSWORD }}
           crane delete ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-amd64 || echo "Failed to delete amd64 tag"
           crane delete ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-arm64 || echo "Failed to delete arm64 tag"
+          crane delete ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev-amd64 || echo "Failed to delete dev amd64 tag"
+          crane delete ${{ env.REGISTRY_IMAGE }}:${{ env.PHP_VERSION }}-dev-arm64 || echo "Failed to delete dev arm64 tag"

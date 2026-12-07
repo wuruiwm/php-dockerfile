@@ -78,12 +78,14 @@ RUN apk update && apk add --no-cache tzdata vim busybox git unzip wget \
     && apk del binutils tidyhtml-dev libxslt-dev libmemcached-dev zlib-dev autoconf gcc make g++ linux-headers cmake openssl-dev curl-dev
 
 #默认关闭cli模式下opcache
-RUN echo "opcache.enable_cli=0" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini \
-    && echo "opcache.interned_strings_buffer=128" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini \
-    && echo "opcache.memory_consumption=1024" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini \
-    && echo "opcache.max_accelerated_files=100000" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini \
-    && echo "opcache.validate_timestamps=1" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini \
-    && echo "opcache.revalidate_freq=60" >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
+RUN cat >> /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini <<'EOF'
+opcache.enable_cli=0
+opcache.interned_strings_buffer=128
+opcache.memory_consumption=1024
+opcache.max_accelerated_files=100000
+opcache.validate_timestamps=1
+opcache.revalidate_freq=60
+EOF
 
 #安装composer
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
@@ -110,11 +112,14 @@ RUN ln -s /usr/local/bin/php /bin/php \
 COPY --from=commandGuard /bin/commandGuard /bin/commandGuard
 
 #启动cron定时任务和php-fpm
-RUN echo "#!/bin/sh" > /start.sh \
-    && echo "nohup commandGuard -cmd /command -log /command.log >> /command.log 2>&1 &" >> /start.sh \
-    && echo "crontab /crontab" >> /start.sh \
-    && echo "crond" >> /start.sh \
-    && echo "php-fpm" >> /start.sh \
-    && chmod +x /start.sh
+RUN cat > /start.sh <<'EOF'
+#!/bin/sh
+nohup commandGuard -cmd /command -log /command.log >> /command.log 2>&1 &
+crontab /crontab
+crond
+php-fpm
+EOF
+
+RUN chmod +x /start.sh
 
 CMD ["/start.sh"]
