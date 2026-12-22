@@ -1,9 +1,9 @@
-FROM alpine:3.24.4 AS commandGuard
+FROM alpine:3.25.1 AS commandGuard
 
 RUN wget --no-check-certificate -O /bin/commandGuard https://cdn.nikm.cn/util/commandGuard-$(uname -m) \
     && chmod +x /bin/commandGuard
 
-FROM php:8.3.36-fpm-alpine3.24
+FROM php:8.3.38-fpm-alpine3.25
 
 RUN apk update && apk add --no-cache tzdata vim busybox git unzip wget \
     #gd依赖

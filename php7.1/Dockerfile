@@ -1,4 +1,4 @@
-FROM alpine:3.24.4 AS commandGuard
+FROM alpine:3.25.1 AS commandGuard
 
 RUN wget --no-check-certificate -O /bin/commandGuard https://cdn.nikm.cn/util/commandGuard-$(uname -m) \
     && chmod +x /bin/commandGuard
