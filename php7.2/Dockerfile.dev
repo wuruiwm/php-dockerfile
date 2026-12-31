@@ -12,6 +12,5 @@ xdebug.start_with_request=trigger
 xdebug.client_host=127.0.0.1
 xdebug.client_port=9003
 xdebug.idekey=PHPSTORM
-xdebug.log=/tmp/xdebug.log
 xdebug.connect_timeout_ms=200
 EOF
